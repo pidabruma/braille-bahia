@@ -283,15 +283,15 @@ select{
   transform:scale(1.04);box-shadow:0 10px 24px rgba(0,0,0,.35);
 }
 .board.read .cell.current{outline-color:var(--coral)}
-/* Mano que señala la celdilla que se está punzonando */
+/* Mano que señala la celdilla que se está punzonando.
+   Quieta, sin sube-y-baja: el vaivén continuo se leía como vibración
+   (David, 24 dic 2026). Señala igual, sin ruido visual. */
 .cell.current::after{
   content:"👇";position:absolute;top:-20px;right:-6px;z-index:3;
   font-size:22px;line-height:1;pointer-events:none;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
-  animation:bob .55s ease-in-out infinite alternate;
 }
 body.pizarra .cell.current::after{font-size:36px;top:-30px}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(7px)}}
 /* En la animación, las celdillas que aún no se han punzonado
    están vacías y atenuadas; las ya punzonadas quedan a la vista. */
 .cell.pending{opacity:.45}
