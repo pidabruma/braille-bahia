@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<script>document.documentElement.setAttribute("data-theme",(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");</script>
+<script>document.documentElement.setAttribute("data-theme","light");</script>
 <title>Tablilla braille interactiva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,8 +69,8 @@ header{
   box-shadow:0 6px 22px rgba(16,42,38,.1);
 }
 /* Tamaños fijos en la cabecera: al cambiar de tema no debe moverse nada.
-   El botón «Oscuro» es más ancho que «Claro» y, si su ancho cambiara,
-   el texto central se repartiría en otro número de líneas. */
+   El botón de tema es solo un icono en un círculo fijo, para dejar
+   el máximo espacio al título del departamento. */
 .logo-chip{flex:0 0 auto;width:92px;height:80px}
 .logo-chip img{display:block;width:100%;height:100%;object-fit:contain}
 .logo-chip .logo-oscuro{display:none}
@@ -90,20 +90,19 @@ header{
 }
 .theme-btn{
   flex:0 0 auto;white-space:nowrap;
-  /* Ancho y alto fijos, calculados para la etiqueta más larga («🌙 Oscuro»):
-     así «☀️ Claro» ocupa exactamente el mismo sitio. */
-  width:122px;height:46px;padding:0 12px;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;
-  border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);
-  font-family:"Outfit",sans-serif;font-weight:600;font-size:.98rem;
+  width:46px;height:46px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;
+  border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);
+  font-size:1.3rem;
   transition:background .15s,border-color .15s;
 }
 .theme-btn:hover{border-color:var(--primary)}
 @media (max-width:640px){
-  .logo-chip{width:67px;height:58px}
+  .logo-chip{width:56px;height:49px}
   .header-badge{display:none}
-  header{gap:12px}
-  .theme-btn{width:112px;padding:0 10px;font-size:.95rem}
+  header{gap:10px;padding-left:12px;padding-right:12px}
+  .header-text .dept{font-size:1.02rem;line-height:1.2}
+  .header-text .sub{font-size:.8rem}
 }
 
 main{max-width:1120px;margin:0 auto;padding:30px clamp(14px,3.5vw,32px) 52px}
@@ -144,16 +143,11 @@ textarea{
 }
 textarea:focus{outline:none;border-color:var(--primary);background:var(--surface)}
 .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;align-items:center}
-.chips .chips-label{font-weight:700;color:var(--muted);font-size:.92rem}
 .chip{
   border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 16px;
   font-weight:700;transition:background .15s,border-color .15s;
 }
 .chip:hover{background:var(--surface-2);border-color:var(--primary)}
-.chip.c1{background:var(--primary-soft);color:var(--primary-dark);border-color:transparent}
-.chip.c2{background:var(--coral-soft);color:var(--coral-dark);border-color:transparent}
-.chip.c3{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
-.chip.c4{background:var(--violet-soft);color:var(--violet);border-color:transparent}
 .warn{
   display:none;margin-top:14px;background:#fbeae6;color:#8c3a2a;border:1px solid #efc4b8;
   border-radius:14px;padding:11px 16px;font-weight:700;line-height:1.5;
@@ -201,6 +195,7 @@ textarea:focus{outline:none;border-color:var(--primary);background:var(--surface
 :root[data-theme="dark"] .btn[aria-pressed="true"]{color:#0c2420}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .select-wrap{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--muted)}
+.copy-status{color:var(--muted);font-weight:700;font-size:.92rem;line-height:1.45;flex:1 1 230px}
 select{
   border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:9px 14px;font-weight:700;min-height:44px;
 }
@@ -316,8 +311,9 @@ select{
 
 /* ---------- Paso a paso ---------- */
 .step-panel{
-  display:none;margin-top:18px;background:var(--surface);border:1px solid var(--line);
-  border-radius:20px;box-shadow:var(--shadow-sm);padding:20px 22px;
+  display:none;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;
+  position:sticky;top:10px;z-index:20;
 }
 .step-panel.show{display:block}
 .step-panel .now{font-size:clamp(1.05rem,3.2vw,1.28rem);margin:0 0 4px}
@@ -593,7 +589,7 @@ body.pizarra .dots{width:82%}
 body.pizarra .cell .lab{font-size:var(--pz-lab,1.2rem)}
 body.pizarra .cell .cap{font-size:var(--pz-cap,.85rem)}
 body.pizarra .empty-msg{font-size:clamp(1.3rem,4vw,2rem);padding:40px 16px}
-body.pizarra .step-panel{flex:0 0 auto;margin-top:10px;padding:14px 18px}
+body.pizarra .step-panel{flex:0 0 auto;position:static;margin:0 0 8px;padding:14px 18px}
 body.pizarra .result-banner{
   position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
   width:max-content;max-width:94%;margin:0;z-index:3;
@@ -656,7 +652,7 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
     <p class="sub">IES La Bahía · San Fernando</p>
   </div>
   <div class="header-badge" aria-hidden="true">⠃⠗⠁⠊⠇⠇⠑</div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" aria-label="Cambiar a tema oscuro">🌙 <span class="theme-label">Oscuro</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">🌙</button>
 </header>
 
 <main>
@@ -684,12 +680,6 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
     <label class="big" for="texto">✏️ Escribe aquí tu letra o tu frase</label>
     <textarea id="texto" rows="2" maxlength="140" autocomplete="off" spellcheck="false" aria-label="Escribe aquí tu letra o tu frase">Hola</textarea>
     <div class="chips">
-      <span class="chips-label">Prueba con:</span>
-      <button type="button" class="chip c1" data-example="Hola">Hola</button>
-      <button type="button" class="chip c2" data-example="braille">braille</button>
-      <button type="button" class="chip c3" data-example="IES La Bahía">IES La Bahía</button>
-      <button type="button" class="chip c4" data-example="¡Qué bien!">¡Qué bien!</button>
-      <button type="button" class="chip c2" data-example="2026">2026</button>
       <button type="button" class="chip" id="clearBtn">Borrar el texto</button>
     </div>
     <p class="warn" id="warn" role="alert"></p>
@@ -715,7 +705,19 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
         <option value="27">27</option>
       </select>
     </label>
-    <button type="button" class="btn btn-teal" id="copyBtn">Copiar el texto en braille ⠉</button>
+    <button type="button" class="btn btn-teal" id="copyBtn" aria-label="Copiar tu texto en caracteres braille para pegarlo en otro sitio">📋 Copiar en braille</button>
+    <span class="copy-status" id="copyStatus" aria-live="polite">Copia los puntos braille de tu texto para pegarlos en un documento, un correo o un mensaje.</span>
+  </div>
+
+  <div class="step-panel" id="stepPanel" aria-live="polite">
+    <p class="now" id="stepNow"></p>
+    <p class="detail" id="stepDetail"></p>
+    <div class="step-nav">
+      <button type="button" class="btn" id="prevBtn">⬅ Anterior</button>
+      <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+      <span class="progress-label" id="progressLabel"></span>
+      <button type="button" class="btn btn-flip" id="nextBtn">Siguiente ➡</button>
+    </div>
   </div>
 
   <section class="board-zone" id="boardZone" aria-label="Tablilla">
@@ -730,16 +732,6 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
     <div class="sign-legend" id="signLegend" aria-label="Qué significan los signos"></div>
     <p class="result-banner" id="resultBanner" role="status"></p>
 
-    <div class="step-panel" id="stepPanel" aria-live="polite">
-      <p class="now" id="stepNow"></p>
-      <p class="detail" id="stepDetail"></p>
-      <div class="step-nav">
-        <button type="button" class="btn" id="prevBtn">⬅ Anterior</button>
-        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
-        <span class="progress-label" id="progressLabel"></span>
-        <button type="button" class="btn btn-flip" id="nextBtn">Siguiente ➡</button>
-      </div>
-    </div>
   </section>
 
   <section class="panel game" id="game" aria-label="Juego: ¿aciertas el punzonado?">
@@ -971,11 +963,11 @@ var MIRROR = {1:4,2:5,3:6,4:1,5:2,6:3};
 
 var els = {};
 ["texto","warn","board","boardZone","boardPerspective","boardTitle","boardStats","startFlag","resultBanner",
- "punchBtn","flipBtn","playBtn","stepBtn","colsSel","copyBtn",
+ "punchBtn","flipBtn","playBtn","stepBtn","colsSel","copyBtn","copyStatus",
  "clearBtn","themeBtn","stepPanel","stepNow","stepDetail","prevBtn","nextBtn","progressBar",
  "progressLabel","alphaGrid","signLegend"].forEach(function(id){ els[id]=document.getElementById(id); });
 
-var state = { view:"punch", cols:12, stepMode:false, step:0, playing:false, playTimer:null, flipping:false };
+var state = { view:"punch", cols:12, stepMode:false, step:0, playing:false, playTimer:null, flipping:false, playDone:false };
 var tokens = [];      /* celdillas en orden de lectura (= orden de punzonado) */
 var unsupported = [];
 
@@ -1057,6 +1049,7 @@ function dotsHTML(dots, mirror){
   });
   return html + "</span>";
 }
+var copyMsgUntil = 0, copyMsgTimer = null;
 var effCols = 12; /* celdillas por fila realmente dibujadas (en pizarra se adapta) */
 function cellHTML(tok, order, mirror){
   var cls = "cell" + (tok.kind==="space" ? " space-cell" : "") + (tok.kind==="sign" ? " sign-cell" : "");
@@ -1193,7 +1186,24 @@ function positionsText(dots, mirror){
 function updateStepPanel(){
   els.stepPanel.classList.toggle("show", state.stepMode && tokens.length>0);
   els.stepBtn.setAttribute("aria-pressed", state.stepMode ? "true" : "false");
+  els.stepBtn.textContent = state.stepMode ? "👣 Salir del paso a paso" : "👣 Paso a paso";
+  els.stepBtn.disabled = state.playing || (!tokens.length && !state.stepMode);
+  els.playBtn.disabled = !tokens.length && !state.playing;
+  updateCopyBtn();
   if (!state.stepMode || !tokens.length) return;
+  if (state.playDone){
+    els.stepNow.innerHTML = "🎉 <strong>¡Punzonado terminado!</strong>";
+    els.stepDetail.textContent = "La hoja sigue en vista de punzonado: no se gira sola. " +
+      "Cuando quieras leerla en relieve, pulsa «¡Gira la hoja!» o el botón de aquí abajo.";
+    els.progressBar.style.width = "100%";
+    els.progressLabel.textContent = tokens.length + " / " + tokens.length;
+    els.prevBtn.disabled = tokens.length < 2;
+    els.prevBtn.textContent = "⬅ Repasar los pasos";
+    els.nextBtn.disabled = false;
+    els.nextBtn.textContent = "🔄 ¡Gira la hoja y lee!";
+    return;
+  }
+  els.prevBtn.textContent = "⬅ Anterior";
   var tok = tokens[state.step];
   var mirror = state.view === "punch";
   els.stepNow.innerHTML = "Paso <strong>"+(state.step+1)+" de "+tokens.length+"</strong> · " +
@@ -1205,10 +1215,12 @@ function updateStepPanel(){
       " (" + positionsText(tok.dots,false) + ").";
   els.progressBar.style.width = ((state.step+1)/tokens.length*100) + "%";
   els.progressLabel.textContent = (state.step+1) + " / " + tokens.length;
-  els.prevBtn.disabled = state.step === 0;
+  els.prevBtn.disabled = state.step === 0 || state.playing;
+  els.nextBtn.disabled = state.playing;
   els.nextBtn.textContent = state.step === tokens.length-1 ? "¡Terminar! 🎉" : "Siguiente ➡";
 }
 function setStep(n){
+  state.playDone = false;
   state.step = Math.min(Math.max(0,n), Math.max(0,tokens.length-1));
   render();
   var cur = els.board.querySelector(".cell.current");
@@ -1252,19 +1264,27 @@ function hideResult(){ els.resultBanner.classList.remove("show"); }
 /* ===== Animación completa: punzonar + girar ===== */
 function stopPlay(){
   if (state.playTimer){ clearTimeout(state.playTimer); state.playTimer = null; }
+  if (state.playing) state.stepMode = false;
   state.playing = false;
   els.playBtn.textContent = "▶ Ver la animación";
 }
 function play(){
-  if (state.playing){ stopPlay(); return; }
+  if (state.playing){ stopPlay(); state.playDone = false; render(); return; }
   if (!tokens.length) return;
   hideResult();
+  state.playDone = false;
   state.playing = true;
   els.playBtn.textContent = "⏹ Detener";
   state.stepMode = true;
   var finish = function(){
-    state.stepMode = false;
-    flipTo("read", function(){ stopPlay(); render(); showResult(); });
+    /* Termina en vista de punzonado, sin girar la hoja sola:
+       el panel invita a girarla cuando el alumno quiera. */
+    stopPlay();
+    state.stepMode = true;
+    state.playDone = true;
+    render();
+    if (!document.body.classList.contains("pizarra"))
+      els.stepPanel.scrollIntoView({block:"nearest",behavior:"smooth"});
   };
   var start = function(){
     state.step = 0; render();
@@ -2027,11 +2047,12 @@ cardEls.cardSvgBtn.addEventListener("click", function(){
 renderCard();
 
 /* ===== Modo pizarra (vista grande para proyectar) =====
-   Entra como capa a pantalla completa sin tocar el desplazamiento de
-   la página; al salir se restaura la posición exacta que había antes
-   de entrar, para que la app no «se vaya hacia arriba». */
+   Capa fija que llena la ventana, sin pedir la pantalla completa real:
+   así el navegador no muestra su aviso de «para salir de la pantalla
+   completa, arrastra…», que no se puede quitar desde la página.
+   Al salir se restaura la posición exacta que había antes de entrar,
+   para que la app no «se vaya hacia arriba». */
 var pizarraBtn = document.getElementById("pizarraBtn");
-var pizarraFs = false;
 var pizarraScrollY = null;
 function syncPizarraBtn(){
   var on = document.body.classList.contains("pizarra");
@@ -2042,7 +2063,7 @@ function restorePizarraScroll(){
   if (pizarraScrollY === null) return;
   var y = pizarraScrollY;
   pizarraScrollY = null;
-  /* dos pasadas: la segunda cubre el reajuste al salir de pantalla completa */
+  /* dos pasadas: la segunda cubre el reajuste al quitar la capa */
   requestAnimationFrame(function(){
     window.scrollTo(0, y);
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
@@ -2053,39 +2074,18 @@ function enterPizarra(){
   document.body.classList.add("pizarra");
   syncPizarraBtn();
   render();
-  if (document.documentElement.requestFullscreen){
-    try {
-      var p = document.documentElement.requestFullscreen();
-      if (p && p.then) p.then(function(){ pizarraFs = true; },
-                              function(){ pizarraFs = false; });
-    } catch (e) { pizarraFs = false; }
-  }
 }
 function exitPizarra(){
   if (!document.body.classList.contains("pizarra")) return;
   document.body.classList.remove("pizarra");
   syncPizarraBtn();
   render();
-  if (document.fullscreenElement && document.exitFullscreen){
-    var p = document.exitFullscreen();
-    if (p && p.then) p.then(restorePizarraScroll, restorePizarraScroll);
-    else restorePizarraScroll();
-  } else restorePizarraScroll();
+  restorePizarraScroll();
   pizarraBtn.focus({preventScroll:true});
 }
 pizarraBtn.addEventListener("click", function(){
   if (document.body.classList.contains("pizarra")) exitPizarra();
   else enterPizarra();
-});
-document.addEventListener("fullscreenchange", function(){
-  if (document.fullscreenElement){
-    /* al entrar en pantalla completa cambia el alto útil: recalcular */
-    if (document.body.classList.contains("pizarra")) render();
-  } else if (document.body.classList.contains("pizarra")){
-    /* Esc o gesto del sistema: salir de pizarra y volver al sitio exacto */
-    pizarraFs = false;
-    exitPizarra();
-  }
 });
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && document.body.classList.contains("pizarra"))
@@ -2115,76 +2115,102 @@ window.addEventListener("resize", function(){
 })();
 
 /* ===== Eventos ===== */
-els.texto.addEventListener("input", function(){ stopPlay(); hideResult(); state.step = 0; render(); });
-document.querySelectorAll("[data-example]").forEach(function(btn){
-  btn.addEventListener("click", function(){
-    stopPlay(); hideResult();
-    els.texto.value = btn.getAttribute("data-example");
-    state.step = 0;
-    if (state.view !== "punch") flipTo("punch"); else render();
-  });
-});
+els.texto.addEventListener("input", function(){ stopPlay(); hideResult(); state.playDone = false; state.step = 0; render(); });
 els.clearBtn.addEventListener("click", function(){
-  stopPlay(); hideResult(); els.texto.value = ""; state.step = 0; render(); els.texto.focus();
+  stopPlay(); hideResult(); els.texto.value = ""; state.step = 0; state.stepMode = false; state.playDone = false; render(); els.texto.focus();
 });
 els.punchBtn.addEventListener("click", function(){
   if (state.view === "punch" || state.flipping) return;
-  stopPlay(); hideResult(); flipTo("punch");
+  stopPlay(); hideResult(); state.playDone = false; flipTo("punch");
 });
 els.flipBtn.addEventListener("click", function(){
   if (state.view === "read" || state.flipping) return;
-  stopPlay(); flipTo("read", showResult);
+  stopPlay(); state.playDone = false; state.stepMode = false; flipTo("read", showResult);
 });
 els.playBtn.addEventListener("click", play);
 els.stepBtn.addEventListener("click", function(){
-  stopPlay(); hideResult();
+  if (!tokens.length && !state.stepMode) return;
+  stopPlay(); hideResult(); state.playDone = false;
   state.stepMode = !state.stepMode;
-  if (state.stepMode){ state.step = 0; if (state.view !== "punch") flipTo("punch"); else render(); }
+  if (state.stepMode){
+    state.step = 0;
+    var showPanel = function(){
+      render();
+      if (!document.body.classList.contains("pizarra"))
+        els.stepPanel.scrollIntoView({block:"nearest",behavior:"smooth"});
+    };
+    if (state.view !== "punch") flipTo("punch", showPanel); else showPanel();
+  }
   else render();
 });
 els.prevBtn.addEventListener("click", function(){ setStep(state.step-1); });
 els.nextBtn.addEventListener("click", function(){
   if (state.step >= tokens.length-1){
-    state.stepMode = false;
+    state.stepMode = false; state.playDone = false;
     flipTo("read", function(){ render(); showResult(); });
   } else setStep(state.step+1);
 });
 els.colsSel.addEventListener("change", function(){ state.cols = parseInt(els.colsSel.value,10); render(); });
+function braillePreview(){
+  var bits = {1:1,2:2,3:4,4:8,5:16,6:32}, out = "";
+  tokens.forEach(function(t){
+    var v = 0; t.dots.forEach(function(d){ v += bits[d]; });
+    out += String.fromCharCode(0x2800 + v);
+  });
+  return out.length > 14 ? out.slice(0,14) + "…" : out;
+}
+function updateCopyBtn(){
+  els.copyBtn.disabled = !tokens.length;
+  els.copyBtn.textContent = tokens.length
+    ? "📋 Copiar en braille: " + braillePreview()
+    : "📋 Copiar en braille";
+  if (Date.now() > copyMsgUntil)
+    els.copyStatus.textContent = tokens.length
+      ? "Copia los puntos braille de tu texto para pegarlos en un documento, un correo o un mensaje."
+      : "Escribe algo primero y podrás copiarlo en braille para pegarlo en otro sitio.";
+}
 els.copyBtn.addEventListener("click", function(){
   var txt = brailleUnicode();
-  var done = function(){ els.copyBtn.textContent = "¡Copiado! ✅";
-    setTimeout(function(){ els.copyBtn.textContent = "Copiar el texto en braille ⠉"; }, 1800); };
+  if (!txt.trim()) return;
+  var show = function(ok){
+    copyMsgUntil = Date.now() + 4000;
+    els.copyStatus.textContent = ok
+      ? "✅ Copiado " + braillePreview() + " — ahora pégalo donde quieras (documento, correo, mensaje…)."
+      : "No se ha podido copiar automáticamente. Tu texto en braille es: " + txt;
+    clearTimeout(copyMsgTimer);
+    copyMsgTimer = setTimeout(updateCopyBtn, 4100);
+  };
+  var fallback = function(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      show(!!ok);
+    } catch (e) { show(false); }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(txt).then(done, done);
-  else done();
+    navigator.clipboard.writeText(txt).then(function(){ show(true); }, fallback);
+  else fallback();
 });
 
-/* ===== Tema claro / oscuro ===== */
-var themeManual = false;
+/* ===== Tema claro / oscuro =====
+   La app abre siempre en claro; el botón (solo icono) cambia a oscuro
+   y vuelta, sin seguir el tema del sistema. */
 function syncThemeBtn(){
   var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  var label = dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
   els.themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
-  els.themeBtn.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
-  els.themeBtn.innerHTML = dark
-    ? '☀️ <span class="theme-label">Claro</span>'
-    : '🌙 <span class="theme-label">Oscuro</span>';
+  els.themeBtn.setAttribute("aria-label", label);
+  els.themeBtn.setAttribute("title", label);
+  els.themeBtn.textContent = dark ? "☀️" : "🌙";
 }
 els.themeBtn.addEventListener("click", function(){
-  themeManual = true;
   var dark = document.documentElement.getAttribute("data-theme") === "dark";
   document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
   syncThemeBtn();
 });
-if (window.matchMedia){
-  var themeMq = window.matchMedia("(prefers-color-scheme: dark)");
-  var onThemeMq = function(e){
-    if (themeManual) return;
-    document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
-    syncThemeBtn();
-  };
-  if (themeMq.addEventListener) themeMq.addEventListener("change", onThemeMq);
-  else if (themeMq.addListener) themeMq.addListener(onThemeMq);
-}
 syncThemeBtn();
 
 if (window.innerWidth < 640){ state.cols = 8; els.colsSel.value = "8"; }
