@@ -277,9 +277,29 @@ select{
   min-width:1.55em;height:1.55em;padding:0 .25em;
 }
 .board.read .ord{background:var(--primary-soft);color:var(--primary-dark)}
-.cell.current{outline:3px solid var(--amber);outline-offset:2px;z-index:1}
+.cell{transition:transform .25s ease,opacity .25s ease}
+.cell.current{
+  outline:4px solid var(--amber);outline-offset:2px;z-index:2;
+  transform:scale(1.04);box-shadow:0 10px 24px rgba(0,0,0,.35);
+}
 .board.read .cell.current{outline-color:var(--coral)}
-.cell.current .dot.on{animation:pop .45s ease}
+/* Mano que señala la celdilla que se está punzonando */
+.cell.current::after{
+  content:"👇";position:absolute;top:-20px;right:-6px;z-index:3;
+  font-size:22px;line-height:1;pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  animation:bob .55s ease-in-out infinite alternate;
+}
+body.pizarra .cell.current::after{font-size:36px;top:-30px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(7px)}}
+/* En la animación, las celdillas que aún no se han punzonado
+   están vacías y atenuadas; las ya punzonadas quedan a la vista. */
+.cell.pending{opacity:.45}
+.board .cell .dot.on.just{
+  animation:punchPop .55s ease;
+  box-shadow:0 0 0 5px rgba(233,180,76,.95),0 4px 10px rgba(0,0,0,.4);
+}
+@keyframes punchPop{0%{transform:scale(.3)}45%{transform:scale(1.55)}100%{transform:scale(1)}}
 @keyframes pop{0%{transform:scale(.4)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
 .dimming .cell:not(.current):not(.pad){opacity:.4}
 .empty-msg{text-align:center;font-family:"Outfit",sans-serif;font-weight:600;font-size:1.15rem;padding:28px 10px}
@@ -313,14 +333,22 @@ select{
 .step-panel{
   display:none;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);
   border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;
-  position:sticky;top:10px;z-index:20;
+  position:sticky;top:10px;z-index:20;scroll-margin-top:10px;
 }
+#pauseBtn[hidden]{display:none}
 .step-panel.show{display:block}
 .step-panel .now{font-size:clamp(1.05rem,3.2vw,1.28rem);margin:0 0 4px}
 .step-panel .now strong{font-family:"Outfit",sans-serif}
 .step-panel .detail{color:var(--muted);margin:0 0 16px;line-height:1.55}
-.step-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.progress{flex:1;min-width:130px;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.step-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Anterior y Siguiente en la misma fila y la pausa debajo a todo el
+   ancho: si cada botón va en su fila, el panel empuja la tablilla
+   fuera de la pantalla del móvil durante la animación. */
+#prevBtn{order:1;flex:1 1 38%;align-self:stretch;padding:10px 8px}
+#nextBtn{order:2;flex:1 1 38%;align-self:stretch;padding:10px 8px}
+#pauseBtn{order:3;flex:1 1 100%}
+.progress{order:4;flex:1;min-width:130px;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.progress-label{order:5}
 .progress > div{height:100%;background:linear-gradient(90deg,var(--primary),var(--violet));border-radius:999px;width:0;transition:width .3s}
 .progress-label{font-weight:700;font-family:"Outfit",sans-serif}
 
@@ -568,6 +596,8 @@ body.pizarra .warn{margin-top:8px;padding:8px 14px}
 body.pizarra .view-switch{flex:0 0 auto;margin-bottom:8px}
 body.pizarra .view-btn{font-size:clamp(1.05rem,3.2vw,1.4rem);padding:11px 10px}
 body.pizarra .controls-ayudas{flex:0 0 auto;margin-bottom:8px}
+/* En pantalla grande no hay animación: fuera su botón (David, 24 dic 2026) */
+body.pizarra #playBtn{display:none!important}
 body.pizarra .controls-ayudas .btn{flex:1 1 0;padding:10px 8px;font-size:clamp(.95rem,3vw,1.1rem)}
 body.pizarra #pizarraBtn{
   background:linear-gradient(135deg,var(--coral),var(--coral-dark));
@@ -714,6 +744,7 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
     <p class="detail" id="stepDetail"></p>
     <div class="step-nav">
       <button type="button" class="btn" id="prevBtn">⬅ Anterior</button>
+      <button type="button" class="btn btn-play" id="pauseBtn" hidden>⏸ Pausar la animación</button>
       <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
       <span class="progress-label" id="progressLabel"></span>
       <button type="button" class="btn btn-flip" id="nextBtn">Siguiente ➡</button>
@@ -723,7 +754,6 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
   <section class="board-zone" id="boardZone" aria-label="Tablilla">
     <div class="board-caption">
       <h2 class="board-title" id="boardTitle"></h2>
-      <span class="start-flag" id="startFlag">⬅ Empieza aquí, arriba a la derecha</span>
       <span class="board-stats" id="boardStats"></span>
     </div>
     <div class="perspective" id="boardPerspective">
@@ -762,7 +792,6 @@ footer .uni{font-size:1.25rem;letter-spacing:.15em;color:var(--primary)}
 
     <div class="board-caption">
       <h3 class="board-title" id="gameBoardTitle"></h3>
-      <span class="start-flag" id="gameStartFlag">⬅ Empieza aquí, arriba a la derecha</span>
     </div>
     <div class="perspective">
       <div class="board punch game-board" id="gameBoard"></div>
@@ -962,12 +991,13 @@ var POS = {1:"arriba a la izquierda",2:"en el centro a la izquierda",3:"abajo a 
 var MIRROR = {1:4,2:5,3:6,4:1,5:2,6:3};
 
 var els = {};
-["texto","warn","board","boardZone","boardPerspective","boardTitle","boardStats","startFlag","resultBanner",
+["texto","warn","board","boardZone","boardPerspective","boardTitle","boardStats","resultBanner",
  "punchBtn","flipBtn","playBtn","stepBtn","colsSel","copyBtn","copyStatus",
- "clearBtn","themeBtn","stepPanel","stepNow","stepDetail","prevBtn","nextBtn","progressBar",
+ "clearBtn","themeBtn","stepPanel","stepNow","stepDetail","prevBtn","pauseBtn","nextBtn","progressBar",
  "progressLabel","alphaGrid","signLegend"].forEach(function(id){ els[id]=document.getElementById(id); });
 
-var state = { view:"punch", cols:12, stepMode:false, step:0, playing:false, playTimer:null, flipping:false, playDone:false };
+var state = { view:"punch", cols:12, stepMode:false, step:0, playing:false, paused:false,
+              playDot:0, playTimer:null, flipping:false, playDone:false };
 var tokens = [];      /* celdillas en orden de lectura (= orden de punzonado) */
 var unsupported = [];
 
@@ -1040,12 +1070,20 @@ function layout(units, cols){
 }
 
 /* ===== Dibujo de celdillas ===== */
-function dotsHTML(dots, mirror){
-  /* posiciones visuales en orden: fila1 izq,der / fila2 / fila3 */
-  var visual = mirror ? dots.map(function(d){return MIRROR[d];}) : dots;
-  var order = [1,4,2,5,3,6], html = '<span class="dots" aria-hidden="true">';
-  order.forEach(function(p){
-    html += '<span class="dot' + (visual.indexOf(p)>-1 ? " on" : "") + '"></span>';
+var VISUAL_ORDER = [1,4,2,5,3,6]; /* fila1 izq,der / fila2 / fila3 */
+function visualDots(dots, mirror){
+  /* posiciones visuales de los puntos, en el orden en que se punzonan */
+  var visual = mirror ? dots.map(function(d){return MIRROR[d];}) : dots.slice();
+  return visual.sort(function(a,b){ return VISUAL_ORDER.indexOf(a)-VISUAL_ORDER.indexOf(b); });
+}
+function dotsHTML(dots, mirror, justVisual, visibleVisual){
+  var visual = visibleVisual !== undefined ? visibleVisual : visualDots(dots, mirror);
+  var just = justVisual === undefined ? [] :
+             (Array.isArray(justVisual) ? justVisual : [justVisual]);
+  var html = '<span class="dots" aria-hidden="true">';
+  VISUAL_ORDER.forEach(function(p){
+    html += '<span class="dot' + (visual.indexOf(p)>-1 ? " on" : "") +
+            (just.indexOf(p)>-1 ? " just" : "") + '"></span>';
   });
   return html + "</span>";
 }
@@ -1053,10 +1091,23 @@ var copyMsgUntil = 0, copyMsgTimer = null;
 var effCols = 12; /* celdillas por fila realmente dibujadas (en pizarra se adapta) */
 function cellHTML(tok, order, mirror){
   var cls = "cell" + (tok.kind==="space" ? " space-cell" : "") + (tok.kind==="sign" ? " sign-cell" : "");
-  if (state.stepMode && order === state.step) cls += " current";
+  var isCurrent = state.stepMode && !state.playDone && order === state.step;
+  if (isCurrent) cls += " current";
+  var all = visualDots(tok.dots, mirror), visible = all, just = [];
+  if (state.playing){
+    /* Animación: lo ya punzonado se queda, lo que falta está vacío
+       y en la celdilla actual solo se ven los puntos ya punzonados. */
+    if (order > state.step){ cls += " pending"; visible = []; }
+    else if (order === state.step){
+      visible = all.slice(0, state.playDot);
+      if (visible.length) just = [visible[visible.length-1]];
+    }
+  } else if (isCurrent){
+    just = all; /* paso a paso manual: los puntos de la celdilla saltan */
+  }
   var badge = (effCols <= 16) ? '<span class="ord">'+(order+1)+'</span>' : "";
   return '<div class="'+cls+'" data-order="'+order+'" title="'+tok.name+'">' +
-         dotsHTML(tok.dots, mirror) +
+         dotsHTML(tok.dots, mirror, just, visible) +
          '<span class="lab">'+badge+escapeHTML(tok.label)+'</span>' +
          '<span class="cap">'+escapeHTML(tok.cap||"")+'</span></div>';
 }
@@ -1104,7 +1155,9 @@ function render(){
   if (!tokens.length){
     html = '<p class="empty-msg">Escribe algo arriba y aparecerá aquí en la tablilla ⠁</p>';
   } else {
-    html = '<div class="rows' + (state.stepMode ? " dimming" : "") + '">';
+    /* Atenuar el resto solo en paso a paso manual: en la animación
+       lo ya punzonado debe verse entero, y al terminar, todo. */
+    html = '<div class="rows' + (state.stepMode && !state.playing && !state.playDone ? " dimming" : "") + '">';
     rows.forEach(function(rowCells){
       var display = mirror ? rowCells.slice().reverse() : rowCells;
       var pads = effCols - rowCells.length;
@@ -1137,7 +1190,6 @@ function render(){
   els.boardTitle.innerHTML = mirror
     ? 'Vista de punzonado <span class="arrow">⬅</span> marca los puntos rojos'
     : 'Hoja girada <span class="arrow">➡</span> así se lee en relieve';
-  els.startFlag.style.display = (mirror && tokens.length) ? "" : "none";
   var points = tokens.reduce(function(n,t){ return n + t.dots.length; }, 0);
   els.boardStats.textContent = tokens.length
     ? tokens.length + (tokens.length===1?" celdilla":" celdillas") + " · " + points + " puntos que punzonar"
@@ -1186,9 +1238,15 @@ function positionsText(dots, mirror){
 function updateStepPanel(){
   els.stepPanel.classList.toggle("show", state.stepMode && tokens.length>0);
   els.stepBtn.setAttribute("aria-pressed", state.stepMode ? "true" : "false");
-  els.stepBtn.textContent = state.stepMode ? "👣 Salir del paso a paso" : "👣 Paso a paso";
-  els.stepBtn.disabled = state.playing || (!tokens.length && !state.stepMode);
+  els.stepBtn.textContent = state.playing ? "⏹ Salir de la animación"
+    : state.stepMode ? "👣 Salir del paso a paso" : "👣 Paso a paso";
+  els.stepBtn.disabled = !tokens.length && !state.stepMode;
   els.playBtn.disabled = !tokens.length && !state.playing;
+  els.playBtn.textContent = state.playing
+    ? (state.paused ? "▶ Seguir la animación" : "⏸ Pausar la animación")
+    : "▶ Ver la animación";
+  els.pauseBtn.hidden = !state.playing;
+  els.pauseBtn.textContent = state.paused ? "▶ Seguir la animación" : "⏸ Pausar la animación";
   updateCopyBtn();
   if (!state.stepMode || !tokens.length) return;
   if (state.playDone){
@@ -1206,17 +1264,25 @@ function updateStepPanel(){
   els.prevBtn.textContent = "⬅ Anterior";
   var tok = tokens[state.step];
   var mirror = state.view === "punch";
-  els.stepNow.innerHTML = "Paso <strong>"+(state.step+1)+" de "+tokens.length+"</strong> · " +
+  var prefix = state.playing ? (state.paused ? "⏸ En pausa · " : "▶ Punzonando · ") : "";
+  els.stepNow.innerHTML = prefix + "Paso <strong>"+(state.step+1)+" de "+tokens.length+"</strong> · " +
     (tok.kind==="space" ? "Espacio en blanco" : escapeHTML(tok.name.charAt(0).toUpperCase()+tok.name.slice(1)));
-  els.stepDetail.textContent = mirror
+  els.stepDetail.textContent = (mirror
     ? "Punzona " + positionsText(tok.dots,true) + ". Al girar la hoja serán los puntos " +
       (tok.dots.length ? tok.dots.join(", ") : "—") + " en relieve. Recuerda: avanzas hacia la izquierda."
     : "En relieve se tocan los puntos " + (tok.dots.length ? tok.dots.join(", ") : "—") +
-      " (" + positionsText(tok.dots,false) + ").";
-  els.progressBar.style.width = ((state.step+1)/tokens.length*100) + "%";
+      " (" + positionsText(tok.dots,false) + ").")
+    + (state.playing && state.paused
+        ? " La animación está en pausa: pulsa «Seguir la animación» o avanza con Anterior y Siguiente."
+        : "");
+  /* En la animación la barra avanza punto a punto, no solo por celdilla */
+  var frac = state.playing
+    ? (state.step + (tok.dots.length ? state.playDot/tok.dots.length : 1)) / tokens.length
+    : (state.step+1) / tokens.length;
+  els.progressBar.style.width = (frac*100) + "%";
   els.progressLabel.textContent = (state.step+1) + " / " + tokens.length;
-  els.prevBtn.disabled = state.step === 0 || state.playing;
-  els.nextBtn.disabled = state.playing;
+  els.prevBtn.disabled = state.step === 0;
+  els.nextBtn.disabled = false;
   els.nextBtn.textContent = state.step === tokens.length-1 ? "¡Terminar! 🎉" : "Siguiente ➡";
 }
 function setStep(n){
@@ -1261,44 +1327,125 @@ function showResult(){
 }
 function hideResult(){ els.resultBanner.classList.remove("show"); }
 
-/* ===== Animación completa: punzonar + girar ===== */
+/* ===== Animación: punzonar punto a punto =====
+   La tablilla empieza vacía y cada punto aparece punzonándose en su
+   celdilla, que queda señalada con la mano; lo ya punzonado se queda
+   y lo que falta está vacío y atenuado. Se puede pausar, seguir y
+   moverse con Anterior/Siguiente (eso pausa). Termina en vista de
+   punzonado, sin girar la hoja sola. En modo pizarra no hay botón
+   de animación, así que tampoco puede arrancar allí. */
 function stopPlay(){
   if (state.playTimer){ clearTimeout(state.playTimer); state.playTimer = null; }
   if (state.playing) state.stepMode = false;
   state.playing = false;
+  state.paused = false;
+  state.playDot = 0;
   els.playBtn.textContent = "▶ Ver la animación";
 }
+function playDelays(){
+  /* Ritmo tranquilo para ver cada punto; con frases largas, algo más
+     rápido para que la animación no se haga eterna. */
+  if (tokens.length > 24) return {arrive:220, dot:170, after:300, empty:450};
+  if (tokens.length > 12) return {arrive:300, dot:230, after:400, empty:600};
+  return {arrive:420, dot:330, after:580, empty:850};
+}
+function schedulePlay(ms){
+  if (state.playTimer) clearTimeout(state.playTimer);
+  state.playTimer = setTimeout(playTick, ms);
+}
+/* Pinta el estado de la animación sin reconstruir la tablilla:
+   así la celdilla señalada no salta y cada punto nuevo salta él solo. */
+function paintPlayState(){
+  var mirror = state.view === "punch";
+  els.board.querySelectorAll(".cell[data-order]").forEach(function(cellEl){
+    var order = parseInt(cellEl.getAttribute("data-order"), 10);
+    var tok = tokens[order];
+    if (!tok) return;
+    cellEl.classList.toggle("current", state.stepMode && !state.playDone && order === state.step);
+    cellEl.classList.toggle("pending", state.playing && order > state.step);
+    var all = visualDots(tok.dots, mirror);
+    var visible = !state.playing ? all
+      : order < state.step ? all
+      : order === state.step ? all.slice(0, state.playDot) : [];
+    var just = (state.playing && order === state.step && visible.length)
+      ? visible[visible.length-1] : -1;
+    var dotEls = cellEl.querySelectorAll(".dot");
+    VISUAL_ORDER.forEach(function(p, i){
+      dotEls[i].classList.toggle("on", visible.indexOf(p) > -1);
+      dotEls[i].classList.toggle("just", p === just);
+    });
+  });
+  updateStepPanel();
+}
+function ensureCurrentVisible(){
+  if (document.body.classList.contains("pizarra")) return;
+  var cur = els.board.querySelector(".cell.current");
+  if (!cur) return;
+  var rect = cur.getBoundingClientRect();
+  var panelH = els.stepPanel.classList.contains("show") ? els.stepPanel.offsetHeight + 24 : 0;
+  if (rect.bottom > window.innerHeight - 12 || rect.top < panelH)
+    cur.scrollIntoView({block:"center", behavior:"smooth"});
+}
+function finishPlay(){
+  if (state.playTimer){ clearTimeout(state.playTimer); state.playTimer = null; }
+  state.playing = false;
+  state.paused = false;
+  state.stepMode = true;
+  state.playDone = true;
+  paintPlayState(); /* todo punzonado y a la vista, sin atenuar nada */
+  if (!document.body.classList.contains("pizarra"))
+    els.stepPanel.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function playTick(){
+  if (!state.playing || state.paused) return;
+  var tok = tokens[state.step];
+  if (!tok){ finishPlay(); return; }
+  var d = playDelays();
+  if (state.playDot < tok.dots.length){
+    state.playDot++;
+    paintPlayState();
+    schedulePlay(state.playDot < tok.dots.length ? d.dot : d.after);
+  } else if (state.step < tokens.length-1){
+    state.step++;
+    state.playDot = 0;
+    paintPlayState();
+    ensureCurrentVisible();
+    schedulePlay(tokens[state.step].dots.length ? d.arrive : d.empty);
+  } else {
+    finishPlay();
+  }
+}
+function pausePlay(){
+  if (!state.playing || state.paused) return;
+  state.paused = true;
+  if (state.playTimer){ clearTimeout(state.playTimer); state.playTimer = null; }
+  paintPlayState();
+}
+function resumePlay(){
+  if (!state.playing || !state.paused) return;
+  state.paused = false;
+  paintPlayState();
+  var tok = tokens[state.step];
+  var d = playDelays();
+  schedulePlay(tok && state.playDot < tok.dots.length ? d.dot : d.after);
+}
 function play(){
-  if (state.playing){ stopPlay(); state.playDone = false; render(); return; }
+  if (document.body.classList.contains("pizarra")) return;
+  if (state.playing){ state.paused ? resumePlay() : pausePlay(); return; }
   if (!tokens.length) return;
   hideResult();
   state.playDone = false;
   state.playing = true;
-  els.playBtn.textContent = "⏹ Detener";
+  state.paused = false;
   state.stepMode = true;
-  var finish = function(){
-    /* Termina en vista de punzonado, sin girar la hoja sola:
-       el panel invita a girarla cuando el alumno quiera. */
-    stopPlay();
-    state.stepMode = true;
-    state.playDone = true;
-    render();
-    if (!document.body.classList.contains("pizarra"))
-      els.stepPanel.scrollIntoView({block:"nearest",behavior:"smooth"});
-  };
+  state.step = 0;
+  state.playDot = 0;
   var start = function(){
-    state.step = 0; render();
-    var delay = Math.max(260, Math.min(650, 5200/Math.max(1,tokens.length)));
-    var advance = function(){
-      if (!state.playing) return;
-      if (state.step < tokens.length-1){
-        state.step++; render();
-        state.playTimer = setTimeout(advance, delay);
-      } else {
-        state.playTimer = setTimeout(function(){ if (state.playing) finish(); }, 650);
-      }
-    };
-    state.playTimer = setTimeout(advance, delay);
+    render(); /* tablilla vacía, primera celdilla señalada */
+    /* Llevar panel y tablilla a la vista: la animación se mira, no se oye */
+    els.stepPanel.scrollIntoView({block:"start", behavior:"smooth"});
+    var d = playDelays();
+    schedulePlay(tokens[0].dots.length ? d.arrive : d.empty);
   };
   if (state.view !== "punch") flipTo("punch", start); else start();
 }
@@ -1332,7 +1479,7 @@ var GAME_LISTS = {
          "Ávila","Óscar","25","365","2027","ñu"]
 };
 var gameEls = {};
-["gameWord","gamePrompt","gameNote","gameBoard","gameBoardTitle","gameStartFlag","gameLegend",
+["gameWord","gamePrompt","gameNote","gameBoard","gameBoardTitle","gameLegend",
  "gameFeedback","gameCheckBtn","gameRetryBtn","gameSolutionBtn","gameBackBtn","gameClearBtn",
  "gameNextBtn","scoreChip","streakChip"].forEach(function(id){ gameEls[id]=document.getElementById(id); });
 
@@ -1443,7 +1590,6 @@ function renderGame(){
   gameEls.gameBoardTitle.innerHTML = mirror
     ? 'Vista de punzonado <span class="arrow">⬅</span> marca los puntos'
     : 'Hoja girada <span class="arrow">➡</span> así se lee en relieve';
-  gameEls.gameStartFlag.style.display = mirror ? "" : "none";
   gameEls.gameLegend.classList.toggle("show", game.checked && mirror &&
     game.tokens.some(function(t,i){ var e = cellErrors(i); return e.missing.length || e.extra.length; }));
 
@@ -2070,6 +2216,8 @@ function restorePizarraScroll(){
   });
 }
 function enterPizarra(){
+  stopPlay(); /* en pantalla grande no hay animación ni su botón */
+  state.playDone = false;
   pizarraScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.classList.add("pizarra");
   syncPizarraBtn();
@@ -2128,10 +2276,12 @@ els.flipBtn.addEventListener("click", function(){
   stopPlay(); state.playDone = false; state.stepMode = false; flipTo("read", showResult);
 });
 els.playBtn.addEventListener("click", play);
+els.pauseBtn.addEventListener("click", play);
 els.stepBtn.addEventListener("click", function(){
   if (!tokens.length && !state.stepMode) return;
+  var wasOn = state.stepMode || state.playing;
   stopPlay(); hideResult(); state.playDone = false;
-  state.stepMode = !state.stepMode;
+  state.stepMode = !wasOn;
   if (state.stepMode){
     state.step = 0;
     var showPanel = function(){
@@ -2143,8 +2293,30 @@ els.stepBtn.addEventListener("click", function(){
   }
   else render();
 });
-els.prevBtn.addEventListener("click", function(){ setStep(state.step-1); });
+els.prevBtn.addEventListener("click", function(){
+  if (state.playing){
+    /* Intervenir pausa la animación y muestra esa celdilla ya punzonada */
+    pausePlay();
+    if (state.step > 0){
+      state.step--;
+      state.playDot = tokens[state.step].dots.length;
+      paintPlayState();
+      ensureCurrentVisible();
+    }
+    return;
+  }
+  setStep(state.step-1);
+});
 els.nextBtn.addEventListener("click", function(){
+  if (state.playing){
+    pausePlay();
+    if (state.step >= tokens.length-1){ finishPlay(); return; }
+    state.step++;
+    state.playDot = tokens[state.step].dots.length;
+    paintPlayState();
+    ensureCurrentVisible();
+    return;
+  }
   if (state.step >= tokens.length-1){
     state.stepMode = false; state.playDone = false;
     flipTo("read", function(){ render(); showResult(); });
